@@ -28,7 +28,7 @@ func NewFactory(prefix string, opts ...Option) redis.MiddlewareFactory {
 		prefix = prefix + ":"
 	}
 
-	f := factory{prefix: prefix, vs: allExecutors}
+	f := factory{prefix: prefix, vs: maps.Clone(allExecutors)}
 
 	for _, opt := range opts {
 		opt(&f)
