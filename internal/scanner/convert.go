@@ -81,10 +81,13 @@ func convertAssign(dest, src any) error {
 		}
 	case *bool:
 		bv, err := driver.Bool.ConvertValue(src)
-		if err == nil {
-			*d = bv.(bool)
+		if err != nil {
+			return &ConversionError{Src: src, Dst: reflect.Bool, Err: strconv.ErrSyntax}
 		}
-		return err
+
+		*d = bv.(bool)
+
+		return nil
 	case *any:
 		*d = src
 		return nil
@@ -136,8 +139,7 @@ func convertAssign(dest, src any) error {
 		s := asString(src)
 		i64, err := strconv.ParseInt(s, 10, dv.Type().Bits())
 		if err != nil {
-			err = strconvErr(err)
-			return fmt.Errorf("converting driver.Value type %T (%q) to a %s: %v", src, s, dv.Kind(), err)
+			return &ConversionError{Src: src, Dst: dv.Kind(), Err: strconvErr(err)}
 		}
 		dv.SetInt(i64)
 		return nil
@@ -148,8 +150,7 @@ func convertAssign(dest, src any) error {
 		s := asString(src)
 		u64, err := strconv.ParseUint(s, 10, dv.Type().Bits())
 		if err != nil {
-			err = strconvErr(err)
-			return fmt.Errorf("converting driver.Value type %T (%q) to a %s: %v", src, s, dv.Kind(), err)
+			return &ConversionError{Src: src, Dst: dv.Kind(), Err: strconvErr(err)}
 		}
 		dv.SetUint(u64)
 		return nil
@@ -160,8 +161,7 @@ func convertAssign(dest, src any) error {
 		s := asString(src)
 		f64, err := strconv.ParseFloat(s, dv.Type().Bits())
 		if err != nil {
-			err = strconvErr(err)
-			return fmt.Errorf("converting driver.Value type %T (%q) to a %s: %v", src, s, dv.Kind(), err)
+			return &ConversionError{Src: src, Dst: dv.Kind(), Err: strconvErr(err)}
 		}
 		dv.SetFloat(f64)
 		return nil
